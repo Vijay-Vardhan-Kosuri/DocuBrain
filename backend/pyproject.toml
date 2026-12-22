@@ -1,0 +1,18 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--reuse-db --nomigrations -q"
+testpaths = ["tests", "apps"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = ["migrations", ".venv", "local_storage"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "S"]
+ignore = ["S101", "S105", "S106", "S110", "B008", "E501"]
+
+[tool.coverage.run]
+source = ["apps", "common", "permissions", "services", "middleware"]
+omit = ["*/migrations/*", "*/tests/*"]
