@@ -19,6 +19,15 @@ const registerSchema = z.object({
   organization_name: z.string().optional(),
 });
 
+const DEMO_ACCOUNTS = [
+  { label: "Super Admin", email: "superadmin@docubrain.local" },
+  { label: "Org Admin", email: "admin@docubrain.local" },
+  { label: "AI Analyst", email: "analyst@docubrain.local" },
+  { label: "Standard User", email: "user@docubrain.local" },
+  { label: "Viewer", email: "viewer@docubrain.local" },
+  { label: "Auditor", email: "auditor@docubrain.local" },
+];
+
 export function LoginPage() {
   const navigate = useNavigate();
   const { setAuth, addToast } = useAuthStore();
@@ -27,6 +36,7 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) });
 
@@ -107,6 +117,27 @@ export function LoginPage() {
           <Link to="/register" className="text-brand-600 hover:underline">
             Create account
           </Link>
+        </div>
+
+        <div className="mt-6 border-t border-slate-200 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Demo Accounts (Password: DocuBrain123!)
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                onClick={() => {
+                  setValue("email", acc.email);
+                  setValue("password", "DocuBrain123!");
+                }}
+                className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-left text-xs font-medium text-slate-700 hover:border-brand-500 hover:bg-brand-50"
+              >
+                {acc.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
