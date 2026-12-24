@@ -6,8 +6,9 @@ services:
     environment:
       MYSQL_DATABASE: ${DB_NAME:-docubrain}
       MYSQL_USER: ${DB_USER:-docubrain}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-docubrain_secret}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_secret}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
     ports:
       - "3306:3306"
     volumes:
@@ -53,7 +54,7 @@ services:
       DB_ENGINE: django.db.backends.mysql
       DB_NAME: ${DB_NAME:-docubrain}
       DB_USER: ${DB_USER:-docubrain}
-      DB_PASSWORD: ${DB_PASSWORD:-docubrain_secret}
+      DB_PASSWORD: ${DB_PASSWORD:-}
       DB_HOST: mysql
       DB_PORT: 3306
       REDIS_URL: redis://redis:6379/0
@@ -84,7 +85,7 @@ services:
       DB_ENGINE: django.db.backends.mysql
       DB_NAME: ${DB_NAME:-docubrain}
       DB_USER: ${DB_USER:-docubrain}
-      DB_PASSWORD: ${DB_PASSWORD:-docubrain_secret}
+      DB_PASSWORD: ${DB_PASSWORD:-}
       DB_HOST: mysql
       DB_PORT: 3306
       REDIS_URL: redis://redis:6379/0

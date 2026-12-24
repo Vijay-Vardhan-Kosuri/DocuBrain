@@ -121,7 +121,7 @@ export function LoginPage() {
 
         <div className="mt-6 border-t border-slate-200 pt-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Demo Accounts (Password: DocuBrain123!)
+            Quick-Fill Demo Accounts
           </p>
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {DEMO_ACCOUNTS.map((acc) => (
@@ -130,7 +130,8 @@ export function LoginPage() {
                 type="button"
                 onClick={() => {
                   setValue("email", acc.email);
-                  setValue("password", "DocuBrain123!");
+                  const envPass = import.meta.env.VITE_DEMO_PASSWORD || "";
+                  if (envPass) setValue("password", envPass);
                 }}
                 className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-left text-xs font-medium text-slate-700 hover:border-brand-500 hover:bg-brand-50"
               >

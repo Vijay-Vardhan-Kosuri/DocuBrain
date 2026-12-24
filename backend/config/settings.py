@@ -6,6 +6,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,7 +27,7 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-docubrain-key-replace-in-production")
+SECRET_KEY = os.getenv("SECRET_KEY") or get_random_secret_key()
 DEBUG = env_bool("DEBUG", True)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
 
@@ -115,7 +116,7 @@ if DB_ENGINE == "django.db.backends.mysql":
             "ENGINE": "django.db.backends.mysql",
             "NAME": os.getenv("DB_NAME", "docubrain"),
             "USER": os.getenv("DB_USER", "docubrain"),
-            "PASSWORD": os.getenv("DB_PASSWORD", "docubrain_secret"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
             "HOST": os.getenv("DB_HOST", "localhost"),
             "PORT": os.getenv("DB_PORT", "3306"),
             "OPTIONS": {

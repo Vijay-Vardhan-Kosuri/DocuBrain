@@ -1,5 +1,7 @@
 """Management command to seed demo users, organization, workspaces, and sample documents."""
 import io
+import os
+import secrets
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -18,8 +20,6 @@ from apps.storage.services import generate_storage_key, get_storage_backend
 from apps.summarization.services import generate_document_summary
 from apps.workspaces.models import Workspace, WorkspaceMembership
 from common.utils import compute_sha256
-
-DEMO_PASSWORD = "DocuBrain123!"
 
 DEMO_USERS = [
     ("superadmin@docubrain.local", "Alex Mercer (Super Admin)", "super_admin", True),
@@ -94,8 +94,16 @@ SAMPLE_DOCS = [
 class Command(BaseCommand):
     help = "Seed demo accounts, organization, workspaces, and sample processed documents."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--password",
+            default=os.getenv("DOCUBRAIN_DEMO_PASSWORD", ""),
+            help="Password for seeded demo accounts (defaults to DOCUBRAIN_DEMO_PASSWORD or a generated value).",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        demo_password = options.get("password") or secrets.token_urlsafe(12)
         ensure_default_roles_seeded()
 
         users_by_role: dict[str, User] = {}
@@ -112,7 +120,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
-                user.set_password(DEMO_PASSWORD)
+                user.set_password(demo_password)
                 user.save()
             UserProfile.objects.get_or_create(
                 user=user,
@@ -252,6 +260,6 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Seeded {len(users_by_role)} demo users (password: {DEMO_PASSWORD}) and {len(seeded_docs)} documents."
+                f"Seeded {len(users_by_role)} demo users and {len(seeded_docs)} documents."
             )
         )

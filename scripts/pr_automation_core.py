@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -156,7 +157,16 @@ PR_SPECS: list[PRSpec] = [
 
 
 def _run(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, check=check, text=True, capture_output=True)
+    res = subprocess.run(cmd, check=False, text=True, capture_output=True)
+    if check and res.returncode != 0:
+        err_msg = re.sub(r"(gh[pousr]_[A-Za-z0-9_]+|basic\s+[A-Za-z0-9+/=]+)", "***REDACTED***", res.stderr.strip())
+        raise RuntimeError(f"Command failed ({res.returncode}): {err_msg or res.stdout.strip()}")
+    return res
+
+
+def _git_auth_header(token: str) -> str:
+    b64 = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+    return f"AUTHORIZATION: basic {b64}"
 
 
 def _detect_github_repo(explicit_repo: str | None) -> tuple[str, str]:
@@ -238,12 +248,21 @@ def _execute_pr(
     _run(commit_cmd)
 
     if push:
-        push_target = (
-            f"https://x-access-token:{token}@github.com/{owner}/{repo}.git"
-            if token and owner and repo
-            else "origin"
-        )
-        _run(["git", "push", "-u", push_target, spec.branch_name, "--force-with-lease"])
+        if token:
+            _run(
+                [
+                    "git",
+                    "-c",
+                    f"http.https://github.com/.extraheader={_git_auth_header(token)}",
+                    "push",
+                    "-u",
+                    "origin",
+                    spec.branch_name,
+                    "--force",
+                ]
+            )
+        else:
+            _run(["git", "push", "-u", "origin", spec.branch_name, "--force"])
 
     if push and token:
         pr_title = f"[PR {spec.number:03d}] {spec.title}"
@@ -286,7 +305,17 @@ def _execute_pr(
             if m_code in (200, 201):
                 print(f"  -> Merged PR #{pr_number}")
                 _run(["git", "checkout", base_branch])
-                _run(["git", "pull", f"https://x-access-token:{token}@github.com/{owner}/{repo}.git", base_branch], check=False)
+                _run(
+                    [
+                        "git",
+                        "-c",
+                        f"http.https://github.com/.extraheader={_git_auth_header(token)}",
+                        "pull",
+                        "origin",
+                        base_branch,
+                    ],
+                    check=False,
+                )
             else:
                 print(f"  -> Merge warning ({m_code}): {m_data.get('message')}")
 

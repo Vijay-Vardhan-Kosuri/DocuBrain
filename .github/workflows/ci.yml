@@ -20,8 +20,7 @@ jobs:
         env:
           MYSQL_DATABASE: docubrain_test
           MYSQL_USER: docubrain
-          MYSQL_PASSWORD: docubrain_test_password
-          MYSQL_ROOT_PASSWORD: root_test_password
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
         ports:
           - 3306:3306
         options: >-
@@ -68,7 +67,7 @@ jobs:
       - name: Validate Django migrations
         working-directory: backend
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY || 'ci-test-secret-key' }}
+          SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY }}
         run: |
           python manage.py makemigrations --check --dry-run
           python manage.py migrate
@@ -76,7 +75,7 @@ jobs:
       - name: Run pytest suite with coverage
         working-directory: backend
         env:
-          SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY || 'ci-test-secret-key' }}
+          SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY }}
           REDIS_URL: redis://localhost:6379/0
         run: pytest --cov=. --cov-report=xml
 
